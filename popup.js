@@ -88,7 +88,6 @@ searchInput.addEventListener('input', (e) => {
   } else {
     filteredTabs = tabsData.filter(tab =>
       tab.title.toLowerCase().includes(query) ||
-      tab.url.toLowerCase().includes(query) ||
       tab.hostname.toLowerCase().includes(query)
     );
   }
