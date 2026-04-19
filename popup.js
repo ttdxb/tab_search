@@ -5,12 +5,24 @@ let filteredTabs = [];
 const searchInput = document.getElementById('search-input');
 const resultsDiv = document.getElementById('results');
 
-// 获取所有标签页
+function getHostname(url) {
+  try {
+    return new URL(url).hostname || url;
+  } catch {
+    return url;
+  }
+}
+
 chrome.tabs.query({}, (tabs) => {
+  if (chrome.runtime.lastError) {
+    console.error('Failed to query tabs:', chrome.runtime.lastError);
+    return;
+  }
   tabsData = tabs.map(tab => ({
     id: tab.id,
     title: tab.title,
     url: tab.url,
+    hostname: getHostname(tab.url),
     favIconUrl: tab.favIconUrl,
     windowId: tab.windowId
   }));
@@ -30,11 +42,10 @@ function renderResults() {
       <img src="${tab.favIconUrl || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}" 
            onerror="this.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'">
       <span class="title">${escapeHtml(tab.title)}</span>
-      <span class="url">${escapeHtml(new URL(tab.url).hostname)}</span>
+      <span class="url">${escapeHtml(tab.hostname)}</span>
     </div>
   `).join('');
 
-  // 点击切换
   document.querySelectorAll('.tab-item').forEach(el => {
     el.addEventListener('click', () => {
       const idx = parseInt(el.dataset.index);
@@ -42,7 +53,6 @@ function renderResults() {
     });
   });
 
-  // 滚动选中项到可视区域
   const activeEl = document.querySelector('.tab-item.active');
   if (activeEl) {
     activeEl.scrollIntoView({ block: 'nearest' });
@@ -51,7 +61,15 @@ function renderResults() {
 
 function switchToTab(tab) {
   chrome.windows.update(tab.windowId, { focused: true }, () => {
+    if (chrome.runtime.lastError) {
+      console.error('Failed to focus window:', chrome.runtime.lastError);
+      return;
+    }
     chrome.tabs.update(tab.id, { active: true }, () => {
+      if (chrome.runtime.lastError) {
+        console.error('Failed to activate tab:', chrome.runtime.lastError);
+        return;
+      }
       window.close();
     });
   });
@@ -63,21 +81,21 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
-// 搜索
 searchInput.addEventListener('input', (e) => {
   const query = e.target.value.toLowerCase().trim();
   if (!query) {
     filteredTabs = [...tabsData];
   } else {
     filteredTabs = tabsData.filter(tab =>
-      tab.title.toLowerCase().includes(query)
+      tab.title.toLowerCase().includes(query) ||
+      tab.url.toLowerCase().includes(query) ||
+      tab.hostname.toLowerCase().includes(query)
     );
   }
   selectedIndex = 0;
   renderResults();
 });
 
-// 键盘导航
 document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown') {
     e.preventDefault();
