@@ -5,7 +5,8 @@
   "description": "使用快捷键快速搜索并切换标签页",
   "permissions": [
     "tabs",
-    "activeTab"
+    "activeTab",
+    "history"
   ],
   "commands": {
     "open-search": {

@@ -53,6 +53,15 @@ body {
   background: #094771;
 }
 
+.tab-item.history {
+  background: #1e1e2e;
+}
+
+.tab-item.history:hover,
+.tab-item.history.active {
+  background: #094771;
+}
+
 .tab-item img {
   width: 16px;
   height: 16px;
@@ -84,6 +93,32 @@ body {
   text-align: center;
   color: #6e6e6e;
   font-size: 14px;
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: #6e6e6e;
+  font-size: 14px;
+  gap: 16px;
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid #3c3c3c;
+  border-top-color: #007acc;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .hint {
